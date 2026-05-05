@@ -404,12 +404,14 @@ moving on what's clear, and revisit when relevant.
 - [ ] Phase 1: Design system generated and approved
 - [ ] Phase 2: Tokens applied to project
 - [ ] Phase 3: 21st.dev components picked and restyled
-  - [ ] Gravity installed for Skills section
-  - [ ] Gravity restyled to design-system tokens
-  - [ ] Parallax Floating installed for Hero
-  - [ ] `hooks/use-mouse-position-ref.ts` created
-  - [ ] Parallax Floating restyled (bg, copy, CTA)
-  - [ ] Hero images sourced
+  - [x] Gravity installed for Skills section *(at `components/fancy/physics/gravity.tsx` — registry default, not `components/ui/gravity.tsx` as plan said)*
+  - [x] Gravity restyled to design-system tokens *(brutalist pills: thick black border + offset shadow + per-pill rotation)*
+  - [x] Parallax Floating installed for Hero *(at `components/fancy/image/parallax-floating.tsx`)*
+  - [x] `hooks/use-mouse-position-ref.ts` created
+  - [x] Parallax Floating restyled (bg, copy, CTA) *(real one-liner + two CTAs in)*
+  - [x] Hero images sourced *(decision: keep solid colored brutalist blocks; real photos can swap in during Phase 4)*
+  - [x] Hero hook one-liner *("Software developer. Python, APIs, Azure SQL." / "Bellevue, WA — by way of Tokyo and a fermentation lab.")*
+  - [x] Final skill list for Gravity pills *(Python · Django · Flask · SQL · Azure · REST APIs · Automation · Pandas)*
   - [ ] Project showcase component selected and restyled
   - [ ] Experience timeline component selected and restyled
   - [ ] Contact/footer component selected and restyled

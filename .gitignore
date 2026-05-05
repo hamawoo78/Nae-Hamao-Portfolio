@@ -43,3 +43,6 @@ next-env.d.ts
 # python (ui-ux-pro-max skill)
 __pycache__/
 *.py[cod]
+
+# claude code (user-local settings, not shared)
+.claude/settings.local.json
