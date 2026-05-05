@@ -121,7 +121,7 @@ const CursorRepel = ({
 
 export default CursorRepel;
 
-interface RepelElementProps {
+interface RepelElementProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   className?: string;
   /** multiplier on the push amount; bigger = scoots more dramatically */
@@ -132,6 +132,7 @@ export const RepelElement = ({
   children,
   className,
   strength = 1,
+  ...rest
 }: RepelElementProps) => {
   const elementRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(Math.random().toString(36).substring(7));
@@ -147,6 +148,7 @@ export const RepelElement = ({
     <div
       ref={elementRef}
       className={cn("absolute will-change-transform", className)}
+      {...rest}
     >
       {children}
     </div>

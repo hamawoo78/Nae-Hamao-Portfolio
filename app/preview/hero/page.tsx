@@ -4,31 +4,77 @@ import CursorRepel, {
   RepelElement,
 } from "@/components/fancy/image/cursor-repel";
 
-const blocks = [
-  // Row 1 — top
-  { pos: "top-[6%] left-[4%]",   strength: 1.0, size: "w-32 h-32",   bg: "bg-primary",    rot: "-rotate-3" },
-  { pos: "top-[3%] left-[28%]",  strength: 1.4, size: "w-20 h-14",   bg: "bg-card",       rot: "rotate-2" },
-  { pos: "top-[8%] right-[26%]", strength: 0.8, size: "w-44 h-28",   bg: "bg-accent",     rot: "rotate-2" },
-  { pos: "top-[5%] right-[5%]",  strength: 1.2, size: "w-24 h-24",   bg: "bg-secondary",  rot: "rotate-6" },
+const COLS = 7;
+const ROWS = 6;
+const COUNT = COLS * ROWS; // 42 blocks
 
-  // Row 2 — upper middle
-  { pos: "top-[28%] left-[12%]", strength: 1.1, size: "w-16 h-28",   bg: "bg-foreground", rot: "rotate-4" },
-  { pos: "top-[32%] right-[8%]", strength: 1.3, size: "w-28 h-20",   bg: "bg-muted",      rot: "-rotate-2" },
-  { pos: "top-[36%] left-[42%]", strength: 1.6, size: "w-12 h-12",   bg: "bg-primary",    rot: "rotate-12" },
-
-  // Row 3 — center band
-  { pos: "top-[48%] left-[2%]",  strength: 1.0, size: "w-24 h-16",   bg: "bg-secondary",  rot: "-rotate-6" },
-  { pos: "top-[52%] right-[3%]", strength: 0.9, size: "w-32 h-24",   bg: "bg-accent",     rot: "rotate-3" },
-
-  // Row 4 — lower middle
-  { pos: "bottom-[24%] left-[18%]",  strength: 0.8, size: "w-36 h-36", bg: "bg-card",       rot: "rotate-1" },
-  { pos: "bottom-[28%] right-[22%]", strength: 1.0, size: "w-28 h-40", bg: "bg-foreground", rot: "-rotate-4" },
-
-  // Row 5 — bottom
-  { pos: "bottom-[6%] left-[8%]",    strength: 1.3, size: "w-20 h-20", bg: "bg-primary",    rot: "rotate-8" },
-  { pos: "bottom-[4%] left-[40%]",   strength: 1.1, size: "w-40 h-20", bg: "bg-muted",      rot: "rotate-1" },
-  { pos: "bottom-[8%] right-[10%]",  strength: 1.0, size: "w-28 h-28", bg: "bg-secondary",  rot: "-rotate-6" },
+const colors = [
+  "bg-primary",
+  "bg-primary",
+  "bg-secondary",
+  "bg-secondary",
+  "bg-accent",
+  "bg-accent",
+  "bg-card",
+  "bg-card",
+  "bg-muted",
+  "bg-foreground",
 ];
+
+const sizes = [
+  "w-10 h-10",
+  "w-12 h-12",
+  "w-14 h-14",
+  "w-16 h-16",
+  "w-20 h-20",
+  "w-24 h-24",
+  "w-12 h-20",
+  "w-20 h-12",
+  "w-14 h-24",
+  "w-24 h-14",
+  "w-16 h-28",
+  "w-28 h-16",
+];
+
+// mulberry32: integer-only PRNG. Math.imul + bitwise ops are bit-identical
+// across all JS engines, so server-render and client-hydration produce the
+// same numbers (Math.sin is NOT — that's the hydration mismatch trap).
+function mulberry32(seed: number) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function prand(i: number, salt: number) {
+  return mulberry32(i * 73856093 + salt * 19349663)();
+}
+
+// Round to 2 decimals so the % strings can't drift between server/client.
+const r = (n: number) => Math.round(n * 100) / 100;
+
+const blocks = Array.from({ length: COUNT }, (_, i) => {
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  const cellW = 100 / COLS;
+  const cellH = 100 / ROWS;
+  const cx = (col + 0.5) * cellW;
+  const cy = (row + 0.5) * cellH;
+  const ox = (prand(i, 1) - 0.5) * cellW * 0.7;
+  const oy = (prand(i, 2) - 0.5) * cellH * 0.7;
+  return {
+    left: `${r(cx + ox)}%`,
+    top: `${r(cy + oy)}%`,
+    size: sizes[Math.floor(prand(i, 3) * sizes.length)],
+    bg: colors[Math.floor(prand(i, 4) * colors.length)],
+    rotDeg: Math.round((prand(i, 5) - 0.5) * 24), // -12..+12
+    strength: r(0.6 + prand(i, 6) * 1.2), // 0.6..1.8
+  };
+});
 
 export default function HeroPreview() {
   return (
@@ -40,9 +86,14 @@ export default function HeroPreview() {
         className="absolute inset-0"
       >
         {blocks.map((b, i) => (
-          <RepelElement key={i} strength={b.strength} className={b.pos}>
+          <RepelElement
+            key={i}
+            strength={b.strength}
+            style={{ top: b.top, left: b.left }}
+          >
             <div
-              className={`${b.size} ${b.bg} ${b.rot} border-4 border-[var(--ink)] shadow-[6px_6px_0_0_var(--ink)]`}
+              className={`${b.size} ${b.bg} border-4 border-[var(--ink)] shadow-[6px_6px_0_0_var(--ink)]`}
+              style={{ transform: `rotate(${b.rotDeg}deg)` }}
             />
           </RepelElement>
         ))}
