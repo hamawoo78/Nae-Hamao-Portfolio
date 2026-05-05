@@ -144,10 +144,11 @@ Open the `website-updated` folder in Claude Code and run this prompt:
 > code yet** — design system first.
 
 **Acceptance criteria for Phase 1:**
-- [ ] `design-system/MASTER.md` exists in project root
-- [ ] It includes: color palette, typography pairing, layout pattern, motion
+- [x] `design-system/nae-hamao-portfolio/MASTER.md` exists *(skill nests by
+      project name; not the bare path PLAN.md anticipated)*
+- [x] It includes: color palette, typography pairing, layout pattern, motion
       guidelines, anti-patterns list
-- [ ] User (Nae) has reviewed and approved before moving to Phase 2
+- [ ] User has reviewed and approved before moving to Phase 2
 
 ### Phase 2: Apply design tokens to the project
 
@@ -161,8 +162,10 @@ Once `MASTER.md` exists and is approved:
    to visually confirm the system before building real pages
 
 **Acceptance criteria for Phase 2:**
-- [ ] Tailwind theme matches MASTER.md
-- [ ] Test page renders showing the design system applied
+- [x] Tailwind theme matches MASTER.md *(tokens live in `app/globals.css`
+      `@theme` since Tailwind v4 has no `tailwind.config.ts`)*
+- [x] Test page renders showing the design system applied *(`/preview`
+      route, returns 200, references all tokens)*
 - [ ] User has visually approved the look before moving to Phase 3
 
 ### Phase 3: Pick 21st.dev components
