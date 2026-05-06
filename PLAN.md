@@ -412,9 +412,9 @@ moving on what's clear, and revisit when relevant.
   - [x] Hero images sourced *(decision: keep solid colored brutalist blocks; real photos can swap in during Phase 4)*
   - [x] Hero hook one-liner *("Software developer. Python, APIs, Azure SQL." / "Bellevue, WA — by way of Tokyo and a fermentation lab.")*
   - [x] Final skill list for Gravity pills *(Python · Django · Flask · SQL · Azure · REST APIs · Automation · Pandas)*
-  - [ ] Project showcase component selected and restyled
-  - [ ] Experience timeline component selected and restyled
-  - [ ] Contact/footer component selected and restyled
+  - [x] Project showcase component *(custom brutalist bento at `/preview/projects` — 21st.dev components add nothing once stripped to brutalism, so built directly. 6 cards, varied col/row span, real stack tags as outline pills, ArrowUpRight from lucide.)*
+  - [x] Experience timeline component *(custom brutalist timeline at `/preview/timeline` — 4 real career stages, diamond markers on a thick `var(--ink)` axis, alternating rotated cards. Outcome lines flagged as TODO for Phase 4.)*
+  - [x] Contact/footer component *(custom brutalist contact section at `/preview/contact` — three big link cards (Email/LinkedIn/GitHub) with the press effect, foreground-color footer strip. Email is `mailto:hello@example.com` placeholder.)*
 - [ ] Phase 4: Pages built with real content
 - [ ] Phase 5: Deployed to Vercel
 
