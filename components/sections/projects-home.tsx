@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 
 type Project = {
   tag: string;
@@ -10,14 +9,15 @@ type Project = {
   text: string;
   rotate: string;
   span?: string;
+  github?: string;
 };
 
 const featured: Project[] = [
   {
     tag: "Featured / 01",
-    title: "Internal Tooling Rewrite",
-    body: "Replaced a hand-run report process with a Python service that pulled from Azure SQL and emitted dashboards on a schedule. The team stopped doing it on Mondays.",
-    stack: ["Python", "Azure SQL", "Automation", "REST"],
+    title: "Hourly Data Integration & Reporting",
+    body: "Replaced an hour-a-day manual reporting routine with a Python service on Azure. Pulled hourly data from external systems — some via vendor APIs, others via authenticated HTTP requests when no API existed — surfaced it through HTML / CSS / jQuery dashboards, and restructured tables so queries actually scaled. Saved roughly an hour of manual work, every day.",
+    stack: ["Python", "Azure SQL", "REST APIs", "jQuery"],
     bg: "bg-primary",
     text: "text-primary-foreground",
     rotate: "-rotate-1",
@@ -25,21 +25,22 @@ const featured: Project[] = [
   },
   {
     tag: "Project / 02",
-    title: "API Integration Layer",
-    body: "Bridged two third-party services through a single internal Flask endpoint so downstream consumers stopped re-implementing the same auth dance.",
-    stack: ["Flask", "REST", "Python"],
+    title: "Contract Extraction Utility",
+    body: "Python tool that parses Statements of Work as PDFs and pulls out contract terms and durations automatically. Turns the fragmented documents vendor management was tracking by hand into a structured dataset leadership can actually look at.",
+    stack: ["Python", "PDF parsing", "Data extraction"],
     bg: "bg-accent",
     text: "text-accent-foreground",
     rotate: "rotate-1",
   },
   {
     tag: "Project / 03",
-    title: "Scheduled Data Pipeline",
-    body: "Cron-style ingestion on Azure with structured logging the support team could actually search through.",
-    stack: ["Azure", "Python", "SQL"],
+    title: "Interview Tracker",
+    body: "Personal Django app for keeping job-search activity in one place — companies, interview stages, prep notes. OpenAI parses confirmation emails into prefilled records and gives feedback on interview notes for next-round prep. Built to solve my own problem during an active job search.",
+    stack: ["Django", "OpenAI", "Python", "SQL"],
     bg: "bg-card",
     text: "text-foreground",
     rotate: "-rotate-1",
+    github: "https://github.com/hamawoo78/interview-tracker",
   },
 ];
 
@@ -94,11 +95,16 @@ export default function ProjectsHome() {
                   </li>
                 ))}
               </ul>
-              <ArrowUpRight
-                className="size-7 sm:size-9 shrink-0"
-                strokeWidth={2.5}
-                aria-hidden
-              />
+              {p.github && (
+                <a
+                  href={p.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 font-mono text-[10px] sm:text-xs uppercase tracking-widest border-b-2 border-current pb-0.5 hover:opacity-70 transition-opacity"
+                >
+                  GitHub →
+                </a>
+              )}
             </div>
           </article>
         ))}
