@@ -48,7 +48,7 @@ type PhysicsBody = {
 
 type MatterBodyProps = {
   children: ReactNode
-  matterBodyOptions?: Matter.IBodyDefinition
+  matterBodyOptions?: Matter.IChamferableBodyDefinition
   isDraggable?: boolean
   bodyType?: "rectangle" | "circle" | "svg"
   sampleLength?: number

@@ -416,7 +416,18 @@ moving on what's clear, and revisit when relevant.
   - [x] Experience timeline component *(custom brutalist timeline at `/preview/timeline` — 4 real career stages, diamond markers on a thick `var(--ink)` axis, alternating rotated cards. Outcome lines flagged as TODO for Phase 4.)*
   - [x] Contact/footer component *(custom brutalist contact section at `/preview/contact` — three big link cards (Email/LinkedIn/GitHub) with the press effect, foreground-color footer strip. Email is `mailto:hello@example.com` placeholder.)*
 - [ ] Phase 4: Pages built with real content
+  - [x] Sections extracted into reusable components at `components/sections/*` (hero, projects-home, projects-list, timeline, skills, contact)
+  - [x] Root home page composes Hero → Projects → Experience → Skills → Contact with anchor IDs wired to hero CTAs
+  - [x] `/projects` route — full project list (6 cards, 2-col brutalist grid, back-home link, contact section reused at bottom)
+  - [x] Resume PDF hosted locally at `public/resume.pdf` (downloaded from old GitHub Pages site, 291 KB) — linked from contact section
+  - [x] Email placeholder removed; contact links are LinkedIn / GitHub / Resume PDF (no fake email shipped)
+  - [x] Production build passes (`npm run build` — TypeScript, all 9 routes prerendered)
+  - [x] Dev server smoke-test: `/`, `/projects`, all 6 `/preview/*` return 200
+  - [ ] **Project descriptions are still inferred-from-job-description, not real shipped work** — old site's `projects.html` was empty, so no real project data to port. Needs Nae's input.
+  - [ ] **Timeline outcome bullets are still descriptive, not metric-backed** — needs real numbers ("cut workflow from X to Y") from Nae.
+  - [ ] Mobile responsive pass at 375 / 768 / 1024 / 1440 (build is responsive by design but needs human eyes)
+  - [ ] Lighthouse score ≥ 90 on Performance + Accessibility
 - [ ] Phase 5: Deployed to Vercel
 
-**Last updated:** 2026-05-03
-**Last session notes:** Phase 0 done. shadcn CLI changed since plan was written — flags `--base-color slate` and the prompt-based init are gone; used `--defaults` (preset `base-nova`) instead. Tailwind v4 was installed (not v3); the design tokens now live in `app/globals.css` via `@theme`, not `tailwind.config.ts` — Phase 2 will need to target globals.css instead of (or in addition to) the Tailwind config. Post-scaffold working tree has uncommitted changes (shadcn edits to `app/globals.css`, `package.json`, `package-lock.json`, plus untracked `PLAN.md`, `components.json`, `components/`, `lib/`) — user has not yet been asked to commit.
+**Last updated:** 2026-05-06
+**Last session notes:** Phase 4 underway. Composed real homepage and `/projects` from extracted section components; `/preview/*` routes left intact as design snapshots. Two pre-existing issues surfaced by `next build`'s strict TS pass and were fixed: missing `@types/lodash` (installed) and `MatterBody.matterBodyOptions` typed as `IBodyDefinition` instead of `IChamferableBodyDefinition` (fixed in `components/fancy/physics/gravity.tsx`). **Open content gaps before this can ship:** old site had no project list to port — current project cards are inferred from Nae's job description; timeline outcomes are still descriptive, not metric-backed. Needs Nae's input. No email shipped (replaced placeholder card with LinkedIn / GitHub / Resume PDF). Email/projects/outcomes blocking the "no lorem ipsum" acceptance criterion.
