@@ -1,7 +1,14 @@
 "use client";
 
-import { Fragment, useRef, type CSSProperties } from "react";
-import { motion, useInView, useScroll, useTransform } from "motion/react";
+import { Fragment, useEffect, useRef, type CSSProperties } from "react";
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useScroll,
+  useTransform,
+} from "motion/react";
 
 // Calm palette — same as /preview/calm + /preview/3d-gallery
 const calmPalette: CSSProperties = {
@@ -161,20 +168,49 @@ function StageRow({ stage }: { stage: Stage }) {
         }}
         className="relative"
       >
-        <motion.div
-          aria-hidden
-          animate={{
-            scale: inView ? 1.4 : 1,
-            backgroundColor: inView ? "#E58A85" : "#3A2A20",
-          }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute top-2 hidden size-3 border-2 lg:block"
+        {/* 3D marker — diamond cube that pops forward in Z when active,
+            spins on hover. Wrapping div carries the 45° base rotation so
+            motion's transforms compose cleanly on top. */}
+        <div
+          className="pointer-events-auto absolute top-2 hidden size-4 lg:block"
           style={{
-            borderColor: "var(--ink)",
-            transform: "rotate(45deg)",
-            left: "-26px",
+            left: "-28px",
+            perspective: "600px",
+            transformStyle: "preserve-3d",
           }}
-        />
+        >
+          <motion.div
+            aria-hidden
+            initial={false}
+            animate={{
+              scale: inView ? 1.6 : 1,
+              backgroundColor: inView ? "#E58A85" : "#3A2A20",
+              rotateY: inView ? 360 : 0,
+              z: inView ? 24 : 0,
+              boxShadow: inView
+                ? "0 6px 14px rgba(229,138,133,0.45), 0 12px 28px rgba(229,138,133,0.25)"
+                : "0 0 0 rgba(0,0,0,0)",
+            }}
+            whileHover={{
+              rotateY: 720,
+              scale: 1.9,
+            }}
+            transition={{
+              rotateY: { duration: 1.3, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+              backgroundColor: { duration: 0.4 },
+              z: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+              boxShadow: { duration: 0.4 },
+            }}
+            className="size-full border-2"
+            style={{
+              borderColor: "var(--ink)",
+              transformStyle: "preserve-3d",
+              transformOrigin: "center",
+              rotate: "45deg",
+            }}
+          />
+        </div>
         <ul className="space-y-2.5 text-sm leading-relaxed sm:text-base">
           {stage.outcomes.map((o, j) => (
             <li key={j} className="flex gap-3">
@@ -194,11 +230,30 @@ export default function ExperiencePreview() {
   const sectionRef = useRef<HTMLDivElement>(null);
 
   // Filled-line height tracks scroll progress through the timeline.
+  // Offset is biased EARLIER so the leading edge stays roughly at the user's
+  // eye line (~40% down viewport) instead of trailing below the center.
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ["start center", "end center"],
+    offset: ["start 90%", "end 60%"],
   });
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+
+  // `ready` animates 0 → 1 on mount, gating the line's visible height so the
+  // line grows in from 0 on refresh instead of snapping to whatever position
+  // matches the current scroll. After mount, ready = 1 and the line tracks
+  // scroll normally.
+  const ready = useMotionValue(0);
+  useEffect(() => {
+    const controls = animate(ready, 1, {
+      duration: 1.4,
+      ease: [0.22, 1, 0.36, 1],
+      delay: 0.3,
+    });
+    return () => controls.stop();
+  }, [ready]);
+
+  const lineHeight = useTransform(
+    () => `${scrollYProgress.get() * ready.get() * 100}%`
+  );
 
   return (
     <div
@@ -228,22 +283,50 @@ export default function ExperiencePreview() {
         className="relative px-6 pb-24 sm:px-16 lg:px-32 lg:pb-32"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="relative grid grid-cols-1 gap-y-8 sm:gap-y-10 lg:grid-cols-[minmax(0,1fr)_170px_minmax(0,1.5fr)] lg:gap-x-10 lg:gap-y-20">
-            {/* Static background line — desktop only */}
-            <div
+          <div
+            className="relative grid grid-cols-1 gap-y-8 sm:gap-y-10 lg:grid-cols-[minmax(0,1fr)_170px_minmax(0,1.5fr)] lg:gap-x-10 lg:gap-y-20"
+            style={{ perspective: "1200px" }}
+          >
+            {/* Static background line — also grows in on mount */}
+            <motion.div
               aria-hidden
-              className="absolute top-0 bottom-0 hidden w-px bg-foreground/15 lg:block"
-              style={{ left: "calc((100% - 250px) * 0.4 + 230px)" }}
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{
+                duration: 1.4,
+                ease: [0.22, 1, 0.36, 1],
+                delay: 0.3,
+              }}
+              className="absolute top-0 bottom-0 hidden w-[3px] origin-top bg-foreground/10 lg:block"
+              style={{
+                left: "calc((100% - 250px) * 0.4 + 229px)",
+                borderRadius: "2px",
+              }}
             />
-            {/* Animated filled line — fills as user scrolls */}
+            {/* Animated filled line — gradient + glow gives 3D depth */}
             <motion.div
               aria-hidden
               style={{
                 height: lineHeight,
-                left: "calc((100% - 250px) * 0.4 + 230px)",
+                left: "calc((100% - 250px) * 0.4 + 229px)",
+                background:
+                  "linear-gradient(to right, rgba(229,138,133,0.5), rgba(229,138,133,1) 50%, rgba(229,138,133,0.5))",
+                boxShadow:
+                  "0 0 10px rgba(229,138,133,0.5), 0 0 20px rgba(229,138,133,0.3)",
+                borderRadius: "2px",
               }}
-              className="absolute top-0 hidden w-px origin-top bg-primary lg:block"
-            />
+              className="absolute top-0 hidden w-[3px] origin-top lg:block"
+            >
+              {/* Leading-edge glow at the bottom of the fill */}
+              <div
+                aria-hidden
+                className="absolute -bottom-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-primary"
+                style={{
+                  filter: "blur(6px)",
+                  opacity: 0.7,
+                }}
+              />
+            </motion.div>
 
             {/* 18 items (6 stages × 3 cells each), flat into the grid */}
             {stages.map((s, i) => (
