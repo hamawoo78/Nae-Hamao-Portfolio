@@ -1,17 +1,16 @@
-import Hero from "@/components/sections/hero";
-import ProjectsHome from "@/components/sections/projects-home";
-import Timeline from "@/components/sections/timeline";
-import Skills from "@/components/sections/skills";
-import Contact from "@/components/sections/contact";
+import { calmPalette } from "@/lib/calm-palette";
+import CalmHero from "@/components/sections/calm-hero";
+import CalmExperience from "@/components/sections/calm-experience";
+import CalmProjectsGallery from "@/components/sections/calm-projects-gallery";
+import CalmContact from "@/components/sections/calm-contact";
 
 export default function Home() {
   return (
-    <>
-      <Hero />
-      <ProjectsHome />
-      <Timeline />
-      <Skills />
-      <Contact />
-    </>
+    <div style={calmPalette} className="bg-background text-foreground">
+      <CalmHero />
+      <CalmExperience />
+      <CalmProjectsGallery />
+      <CalmContact />
+    </div>
   );
 }
